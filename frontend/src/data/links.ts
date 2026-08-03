@@ -50,7 +50,7 @@ export interface SocialLink {
   url: string
   icon: string
 }
-
+// привет юра как дел
 export const socials: SocialLink[] = [
   { label: 'VK', url: 'https://vk.ru/huzzybieber', icon: SOCIAL_ICONS.vk },
   {
