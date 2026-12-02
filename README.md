@@ -84,6 +84,8 @@ lxvecvlt/
   `scripts/build-stitch-atlas.py` из кусков `stitch-corner/straight.webp`.
 - **Hover** на карточках стримингов/оценок — под курсором проявляется оранжевая
   прошивка (тот же атлас в оранжевом), едущая за указателем через радиальную маску.
+- **Шрифты**: заголовки Unbounded, текст Onest, кнопки Medeo Sans (OFL, лицензия
+  лежит рядом в `frontend/src/assets/fonts/`).
 - Все токены (палитра, флюидная типографика, `--stitch-w`, слои `z-*`) — в
   `:root` в [style.css](frontend/src/style.css). Палитра снята прямо с обложки.
 
