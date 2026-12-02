@@ -1,3 +1,18 @@
+/* Medeo Sans (OFL, см. assets/fonts/MedeoSans-OFL.txt) — шрифт кнопок. */
+@font-face {
+  font-family: 'Medeo Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/MedeoSans-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Medeo Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/MedeoSans-Bold.woff2') format('woff2');
+}
+
 :root {
   /* ---- Цвета ---- */
   --bg: #f0ebe0;        /* тёплый кремовый — стена / ткань кукол */
@@ -12,6 +27,7 @@
   /* ---- Шрифты ---- */
   --font-head: 'Unbounded', system-ui, sans-serif;
   --font-body: 'Onest', system-ui, sans-serif;
+  --font-btn: 'Medeo Sans', 'Onest', system-ui, sans-serif; /* кнопки */
 
   /* Флюидная типографика (clamp: мин / предпочт. / макс) */
   --step--1: clamp(0.78rem, 0.74rem + 0.2vw, 0.9rem);

@@ -195,7 +195,7 @@ function openTelegram() {
   align-items: center;
   justify-content: center;
   padding-inline: 2.4rem;
-  font-family: var(--font-head);
+  font-family: var(--font-btn);
   font-weight: 700;
   font-size: var(--step-0);
   letter-spacing: 0.04em;

@@ -50,7 +50,7 @@ import { streaming } from '@/data/links'
 }
 
 .streaming__label {
-  font-family: var(--font-head);
+  font-family: var(--font-btn);
   font-weight: 500;
   font-size: var(--step-0);
   letter-spacing: 0.01em;

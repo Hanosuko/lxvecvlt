@@ -75,7 +75,7 @@ import { tour } from '@/data/links'
   width: 100%;
   max-width: 40rem; /* == .tour__poster */
   padding: 1rem 2.5rem;
-  font-family: var(--font-head);
+  font-family: var(--font-btn);
   font-weight: 700;
   font-size: var(--step-0);
   letter-spacing: 0.04em;
@@ -113,7 +113,7 @@ import { tour } from '@/data/links'
   justify-content: center;
   gap: 0.6rem;
   padding: 1rem 2.5rem; /* == .tour__cta — одинаковая высота */
-  font-family: var(--font-head);
+  font-family: var(--font-btn);
   font-weight: 700;
   font-size: var(--step-0);
   letter-spacing: 0.04em;

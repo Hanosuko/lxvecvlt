@@ -133,7 +133,7 @@ const embed = `https://www.youtube-nocookie.com/embed/${rating.youtubeId}?autopl
   --stitch-w: 10px;
   /* цветом управляет .card-btn (fg в покое, bg на hover), чтобы подпись
      оставалась читаемой, когда фон инвертируется в чёрный */
-  font-family: var(--font-head);
+  font-family: var(--font-btn);
   font-weight: 700;
   font-size: var(--step--1);
   letter-spacing: 0.04em;
