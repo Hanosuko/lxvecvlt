@@ -5,7 +5,7 @@ import { useAlbumCover } from '@/composables/useAlbumCover'
 import { useTilt } from '@/composables/useTilt'
 import { scrollToId } from '@/lib/scroll'
 
-const { coverUrl } = useAlbumCover()
+const { coverUrl, coverSrcset } = useAlbumCover()
 
 const coverEl = ref<HTMLElement | null>(null)
 useTilt(coverEl)
@@ -44,6 +44,8 @@ function openTelegram() {
         <img
           ref="coverEl"
           class="hero__cover-img stitch"
+          sizes="(max-width: 720px) 20rem, min(42vw, 30rem)"
+          :srcset="coverSrcset"
           :src="coverUrl"
           width="1200"
           height="1200"
