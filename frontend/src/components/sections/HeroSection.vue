@@ -227,6 +227,14 @@ function openTelegram() {
   transform: translateX(0);
 }
 
+/* Две колонки: заголовку достаётся около половины экрана, 13vw туда не влезает
+   (на планшетах он обрезался справа). */
+@media (min-width: 721px) {
+  .hero__title {
+    font-size: min(8.7vw, 7rem);
+  }
+}
+
 @media (max-width: 720px) {
   .hero__inner {
     grid-template-columns: 1fr;
