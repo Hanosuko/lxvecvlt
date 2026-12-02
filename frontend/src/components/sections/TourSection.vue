@@ -10,6 +10,8 @@ import { tour } from '@/data/links'
         class="tour__banner"
         :src="tour.banner"
         alt="Coven Tour 2026"
+        width="2084"
+        height="426"
         loading="lazy"
         decoding="async"
       />
@@ -18,6 +20,8 @@ import { tour } from '@/data/links'
         class="tour__poster"
         :src="tour.poster"
         alt="Афиша Coven Tour 2026 — города и даты"
+        width="1680"
+        height="1259"
         loading="lazy"
         decoding="async"
       />
