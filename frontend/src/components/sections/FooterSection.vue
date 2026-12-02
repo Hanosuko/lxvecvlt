@@ -11,10 +11,6 @@ const year = computed(() => new Date().getFullYear())
       <div class="footer__text">
         <p class="footer__slogan">LOVE U PAiNHUB</p>
 
-        <p class="footer__note">
-          сайт не аффилирован с huzzy b
-        </p>
-
         <p class="footer__credit">
           create by
           <a
@@ -71,13 +67,6 @@ const year = computed(() => new Date().getFullYear())
 }
 
 .footer__slogan {
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  opacity: 0.75;
-}
-
-.footer__note {
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   color: var(--muted);
