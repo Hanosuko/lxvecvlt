@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useEventListener, useRafFn } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import { prefersReducedMotion } from '@/composables/useMotion'
 
 const enabled = ref(false)
@@ -24,32 +24,43 @@ function ease(perFrame: number, delta: number) {
   return 1 - Math.pow(1 - perFrame, delta / (1000 / 60))
 }
 
-const raf = useRafFn(
-  ({ delta }) => {
-    // После паузы первый кадр приходит с delta = 0 или с огромной delta.
-    const dt = Math.min(Math.max(delta, 1), 50)
-    const targetScale = (hovering ? 2.5 : 1) * (pressed ? 0.7 : 1)
+// Свой rAF, а не useRafFn: тот после pause() из колбэка всё равно планирует ещё
+// один кадр, и быстрый resume() запускает второй параллельный цикл.
+let frame = 0
+let last = 0
 
-    cx += (x - cx) * ease(0.18, dt)
-    cy += (y - cy) * ease(0.18, dt)
-    cs += (targetScale - cs) * ease(0.2, dt)
+function tick(now: number) {
+  const dt = Math.min(last ? now - last : 1000 / 60, 50)
+  last = now
+  const targetScale = (hovering ? 2.5 : 1) * (pressed ? 0.7 : 1)
 
-    // Догнали цель: встаём точно в неё и останавливаем цикл до следующего события.
-    if (Math.abs(x - cx) < 0.1 && Math.abs(y - cy) < 0.1 && Math.abs(targetScale - cs) < 0.005) {
-      cx = x
-      cy = y
-      cs = targetScale
-      raf.pause()
-    }
+  cx += (x - cx) * ease(0.18, dt)
+  cy += (y - cy) * ease(0.18, dt)
+  cs += (targetScale - cs) * ease(0.2, dt)
 
-    const el = cursorEl.value
-    if (el) el.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${cs})`
-  },
-  { immediate: false },
-)
+  // Догнали цель: встаём точно в неё и спим до следующего события.
+  const settled =
+    Math.abs(x - cx) < 0.1 && Math.abs(y - cy) < 0.1 && Math.abs(targetScale - cs) < 0.005
+  if (settled) {
+    cx = x
+    cy = y
+    cs = targetScale
+  }
+
+  const el = cursorEl.value
+  if (el) el.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${cs})`
+  frame = settled ? 0 : requestAnimationFrame(tick)
+}
 
 function wake() {
-  if (enabled.value && !raf.isActive.value) raf.resume()
+  if (!enabled.value || frame) return
+  last = 0
+  frame = requestAnimationFrame(tick)
+}
+
+function sleep() {
+  cancelAnimationFrame(frame)
+  frame = 0
 }
 
 useEventListener(
@@ -96,7 +107,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  raf.pause()
+  sleep()
   document.documentElement.classList.remove('has-custom-cursor')
 })
 </script>
