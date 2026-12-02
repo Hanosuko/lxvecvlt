@@ -1,28 +1,46 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useEventListener, useMouse, useRafFn } from '@vueuse/core'
+import { useEventListener, useRafFn } from '@vueuse/core'
 import { prefersReducedMotion } from '@/composables/useMotion'
 
 const enabled = ref(false)
 const visible = ref(false)
 const cursorEl = ref<HTMLElement | null>(null)
 
-const { x, y } = useMouse({ type: 'client', touch: false })
-const hovering = ref(false)
-const pressed = ref(false)
+const INTERACTIVE = 'a, button, [data-cursor="hover"]'
+
+let x = 0
+let y = 0
+let hovering = false
+let pressed = false
 
 let cx = 0
 let cy = 0
 let cs = 1
 
-const INTERACTIVE = 'a, button, [data-cursor="hover"]'
+// Доля пути за кадр, приведённая к 60 к/с: при 30 к/с (режим энергосбережения)
+// и при 120 к/с кружок догоняет мышь за одно и то же время.
+function ease(perFrame: number, delta: number) {
+  return 1 - Math.pow(1 - perFrame, delta / (1000 / 60))
+}
 
 const raf = useRafFn(
-  () => {
-    cx += (x.value - cx) * 0.18
-    cy += (y.value - cy) * 0.18
-    const targetScale = (hovering.value ? 2.5 : 1) * (pressed.value ? 0.7 : 1)
-    cs += (targetScale - cs) * 0.2
+  ({ delta }) => {
+    // После паузы первый кадр приходит с delta = 0 или с огромной delta.
+    const dt = Math.min(Math.max(delta, 1), 50)
+    const targetScale = (hovering ? 2.5 : 1) * (pressed ? 0.7 : 1)
+
+    cx += (x - cx) * ease(0.18, dt)
+    cy += (y - cy) * ease(0.18, dt)
+    cs += (targetScale - cs) * ease(0.2, dt)
+
+    // Догнали цель: встаём точно в неё и останавливаем цикл до следующего события.
+    if (Math.abs(x - cx) < 0.1 && Math.abs(y - cy) < 0.1 && Math.abs(targetScale - cs) < 0.005) {
+      cx = x
+      cy = y
+      cs = targetScale
+      raf.pause()
+    }
 
     const el = cursorEl.value
     if (el) el.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${cs})`
@@ -30,25 +48,50 @@ const raf = useRafFn(
   { immediate: false },
 )
 
-useEventListener(window, 'pointermove', () => {
-  if (enabled.value) visible.value = true
-})
+function wake() {
+  if (enabled.value && !raf.isActive.value) raf.resume()
+}
 
-useEventListener(window, 'pointerdown', () => (pressed.value = true))
-useEventListener(window, 'pointerup', () => (pressed.value = false))
+useEventListener(
+  window,
+  'pointermove',
+  (e: PointerEvent) => {
+    if (!enabled.value || e.pointerType === 'touch') return
+    x = e.clientX
+    y = e.clientY
+    if (!visible.value) {
+      // Первое появление: сразу под указателем, а не полёт из угла экрана.
+      cx = x
+      cy = y
+      visible.value = true
+    }
+    wake()
+  },
+  { passive: true },
+)
 
-useEventListener(document, 'pointerover', (e: PointerEvent) => {
-  const target = e.target as Element | null
-  hovering.value = !!target?.closest?.(INTERACTIVE)
-})
+function setPressed(value: boolean) {
+  pressed = value
+  wake()
+}
+
+useEventListener(window, 'pointerdown', () => setPressed(true), { passive: true })
+useEventListener(window, ['pointerup', 'pointercancel'], () => setPressed(false), { passive: true })
+
+useEventListener(
+  document,
+  'pointerover',
+  (e: PointerEvent) => {
+    hovering = !!(e.target as Element | null)?.closest?.(INTERACTIVE)
+    wake()
+  },
+  { passive: true },
+)
 
 onMounted(() => {
   if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion()) {
     enabled.value = true
     document.documentElement.classList.add('has-custom-cursor')
-    cx = x.value
-    cy = y.value
-    raf.resume()
   }
 })
 
