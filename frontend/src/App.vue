@@ -13,7 +13,11 @@ import RatingSection from './components/sections/RatingSection.vue'
 import FooterSection from './components/sections/FooterSection.vue'
 
 const { coverUrl } = useAlbumCover()
-watch(coverUrl, (url) => setRoundedFavicon(url), { immediate: true })
+
+// Иконка не срочная: собираем, когда браузер освободится (в Safari нет
+// requestIdleCallback, там хватает таймера).
+const whenIdle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 800))
+watch(coverUrl, (url) => whenIdle(() => setRoundedFavicon(url)), { immediate: true })
 </script>
 
 <template>

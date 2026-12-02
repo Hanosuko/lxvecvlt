@@ -1,3 +1,5 @@
+import { coverAt } from '@/composables/useAlbumCover'
+
 function roundedPath(ctx: CanvasRenderingContext2D, size: number, r: number) {
   ctx.beginPath()
   ctx.moveTo(r, 0)
@@ -9,8 +11,6 @@ function roundedPath(ctx: CanvasRenderingContext2D, size: number, r: number) {
 }
 
 export function setRoundedFavicon(src: string, size = 128, radiusPct = 20) {
-  const smallSrc = src.replace(/\/\d+x\d+bb/, '/256x256bb')
-
   const img = new Image()
   img.crossOrigin = 'anonymous'
   img.onload = () => {
@@ -36,5 +36,5 @@ export function setRoundedFavicon(src: string, size = 128, radiusPct = 20) {
     } catch {
     }
   }
-  img.src = smallSrc
+  img.src = coverAt(src, size)
 }
