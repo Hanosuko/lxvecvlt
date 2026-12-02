@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { prefersReducedMotion } from '@/composables/useMotion'
+import { usePowerSave } from '@/composables/usePowerSave'
 
+const powerSave = usePowerSave()
 const enabled = ref(false)
 const visible = ref(false)
 const cursorEl = ref<HTMLElement | null>(null)
@@ -99,11 +101,19 @@ useEventListener(
   { passive: true },
 )
 
-onMounted(() => {
-  if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion()) {
-    enabled.value = true
-    document.documentElement.classList.add('has-custom-cursor')
+function setEnabled(value: boolean) {
+  enabled.value = value
+  document.documentElement.classList.toggle('has-custom-cursor', value)
+  if (!value) {
+    sleep()
+    visible.value = false
   }
+}
+
+onMounted(() => {
+  if (!window.matchMedia('(pointer: fine)').matches || prefersReducedMotion()) return
+  // При экономии заряда возвращаем системный курсор.
+  watch(powerSave, (saving) => setEnabled(!saving), { immediate: true })
 })
 
 onBeforeUnmount(() => {
