@@ -15,23 +15,29 @@ let dragging = false
 let dragStartY = 0
 let dragStartScroll = 0
 
+// Размеры читаем только когда они меняются: scrollHeight на каждом событии
+// скролла заставляет браузер пересчитывать раскладку.
+let maxScroll = 0
+let maxThumbY = 0
+
 function measure() {
   const winH = window.innerHeight
   const docH = document.documentElement.scrollHeight
   hasOverflow.value = docH > winH + 1
   if (!hasOverflow.value) return
 
-  const trackH = winH
-  const th = Math.max(MIN_THUMB, (winH / docH) * trackH)
-  const maxScroll = docH - winH
-  const maxThumbY = trackH - th
+  thumbHeight.value = Math.max(MIN_THUMB, (winH / docH) * winH)
+  maxScroll = docH - winH
+  maxThumbY = winH - thumbHeight.value
+  place()
+}
 
-  thumbHeight.value = th
+function place() {
   thumbY.value = maxScroll > 0 ? (window.scrollY / maxScroll) * maxThumbY : 0
 }
 
 function reveal() {
-  measure()
+  place()
   if (!hasOverflow.value) {
     visible.value = false
     return
@@ -53,10 +59,6 @@ function onDown(e: PointerEvent) {
 
 function onMove(e: PointerEvent) {
   if (!dragging) return
-  const winH = window.innerHeight
-  const docH = document.documentElement.scrollHeight
-  const maxThumbY = winH - thumbHeight.value
-  const maxScroll = docH - winH
   const delta = maxThumbY > 0 ? ((e.clientY - dragStartY) / maxThumbY) * maxScroll : 0
   window.scrollTo({ top: dragStartScroll + delta })
   reveal()
@@ -72,7 +74,10 @@ function onUp(e: PointerEvent) {
 onMounted(measure)
 useEventListener(window, 'scroll', reveal, { passive: true })
 useEventListener(window, 'wheel', reveal, { passive: true })
-useEventListener(window, 'resize', reveal)
+useEventListener(window, 'resize', () => {
+  measure()
+  reveal()
+})
 useResizeObserver(document.body, () => measure())
 </script>
 
