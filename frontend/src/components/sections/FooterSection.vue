@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { socials, author } from '@/data/links'
-
-const year = computed(() => new Date().getFullYear())
 </script>
 
 <template>
